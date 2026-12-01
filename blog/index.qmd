@@ -1,0 +1,15 @@
+---
+title: "Blog"
+description: "Sometimes I write some notes."
+toc: false
+listing:
+  contents: posts
+  type: default
+  sort: "date desc"
+  fields: [date, title, description, categories]
+  date-format: "D MMM YYYY"
+  categories: true
+  sort-ui: false
+  filter-ui: false
+---
+

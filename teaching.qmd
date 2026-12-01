@@ -7,11 +7,11 @@ Physical Chemistry II is an introduction to quantum chemistry and spectroscopy a
 Link to lecture notes and course material: [www.physchem.no](https://www.physchem.no){target="_blank"}
 
 
-## KJM5600/9600 - Quantum Chemistry
+## KJM3650/4650 - Computations for Quantum Chemistry
 
-This course is an introduction to electronic-structure theory at the master level.
+New course from spring 2027, at the bachelor/master level. It replaces KJM5600/9600 Quantum Chemistry.
 
-Link to lecture notes: [PDF file](lecture-notes-kjm5600.pdf)
+Course pages: [KJM3650](https://www.uio.no/studier/emner/matnat/kjemi/KJM3650/index.html){target="_blank"} / [KJM4650](https://www.uio.no/studier/emner/matnat/kjemi/KJM4650/index.html){target="_blank"}
 
 
 # European Summerschool in Quantum Chemistry (ESQC)
@@ -24,6 +24,12 @@ Link to exercise bok: [github pages](https://simenkva.github.io/esqc_exercises/s
 
 
 # Retired teaching material
+
+## KJM5600/9600 - Quantum Chemistry
+
+An introduction to electronic-structure theory at the master level, taught 2025--2026. The course has been replaced by KJM3650/4650.
+
+Link to lecture notes: [PDF file](lecture-notes-kjm5600.pdf)
 
 ## FYS-KJM4480/9480 - Quantum mechanics for many-particle systems
 

@@ -16,6 +16,8 @@ website:
         text: Publications
       - href: teaching.qmd
         text: Teaching
+#      - href: blog/index.qmd
+#        text: Blog
       - href: github.qmd
         text: GitHub
       - href: cv.qmd

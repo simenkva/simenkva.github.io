@@ -9,20 +9,34 @@ title: Curriculum Vitae
 Department of Chemistry, University of Oslo
 
 **Academic website:** [Personal website](https://simenkva.github.io/) / [University of Oslo
-profile](https://www.mn.uio.no/)\
+profile](https://www.mn.uio.no/kjemi/personer/vit/simenkva/)\
 **ORCID:** [0000-0002-5118-4546](https://orcid.org/0000-0002-5118-4546)
 
 ## Research profile
 
-Theoretical and computational quantum chemistry, with emphasis on
-coupled-cluster theory, density-functional theory, quantum dynamics, and
-mathematical and numerical analysis of electronic-structure methods.
-Research at the interface of chemistry, physics, applied mathematics, and quantum computing.
+My research combines mathematical analysis, method development and
+computation for quantum many-body problems in chemistry and physics. It
+spans time-dependent and stationary coupled-cluster theory,
+density-functional theory, and fully coupled electron–nuclear quantum
+dynamics. A recurring theme is the use of mathematical structure, such as
+variational and bivariational principles, geometry and approximation
+theory, to obtain methods with controlled accuracy and stability.
+
+With my group I have formulated the time-dependent bivariational
+principle underlying real-time coupled-cluster propagation, developed
+state-specific multireference coupled-cluster methods, and proved
+existence and convergence results for coupled-cluster methods. More
+recently, we have developed Rothe's method for adaptive, explicitly
+correlated Gaussian wave packets, enabling simulations of atoms and
+molecules in strong laser fields without the Born–Oppenheimer
+approximation. Current interests include driven dynamics, decoherence
+and quantum control, and mathematics for quantum computation, at the
+interface of chemistry, physics, and applied and pure mathematics.
 
 ## Academic appointments
 
 **2024--present --- Associate Professor in Theoretical Chemistry**\
-Department of Chemistry, University of Oslo
+Hylleraas Centre for Quantum Molecular Sciences, Department of Chemistry, University of Oslo
 
 **2015--2024 --- Scientific Researcher**\
 Hylleraas Centre for Quantum Molecular Sciences, University of Oslo\
@@ -74,17 +88,20 @@ Supervisors: Morten Hjorth-Jensen (main), Hans Petter Langtangen
   ---------------------------------------------------------------------------
   Year             Role             Programme / project               Funding
   ---------------- ---------------- ------------------- ---------------------
-  2025             Partner          RCN Centre for            NOK 60M (€5.6M)
+  2026--2031       Key researcher   RCN Centre for            NOK 60M (€5.6M)
                                     Quantum Technology  
                                     --- *Center for     
                                     Quantum Computing   
                                     and Applications    
                                     (QSTAR)*, leader:   
                                     Franz Fuchs;        
-                                    project period      
-                                    2026--2029          
+                                    scientific          
+                                    responsibility for  
+                                    one research        
+                                    activity incl. one  
+                                    PhD position        
 
-  2022             **Co-PI**        RCN Large                 NOK 25M (€2.1M)
+  2022--2027       **Co-PI**        RCN Large                 NOK 25M (€2.1M)
                                     Interdisciplinary   
                                     Researcher Project  
                                     --- *Mathematics    
@@ -93,17 +110,13 @@ Supervisors: Morten Hjorth-Jensen (main), Hans Petter Langtangen
                                     many-body theory    
                                     (QOMBINE)*          
 
-  2019             **PI**, with     Centre for Advanced      NOK 3.4M (€0.3M)
+  2021--2023       **PI**, with     Centre for Advanced      NOK 3.4M (€0.3M)
                    Thomas Bondo     Study ---           
                    Pedersen         *Attosecond Quantum 
                                     Dynamics Beyond the 
                                     Born-Oppenheimer    
                                     Approximation       
-                                    (ATTODYN)*;         
-                                    academic year       
-                                    2021/22 plus        
-                                    one-year COVID-19   
-                                    extension           
+                                    (ATTODYN)*          
 
   2018--2019       **Co-PI**, with  Peder Sather Center        USD 22k (€20k)
                    Lin Lin (UC      for Advanced Study  
@@ -113,7 +126,7 @@ Supervisors: Morten Hjorth-Jensen (main), Hans Petter Langtangen
                                     coupled-cluster     
                                     theory*             
 
-  2015--2016       Collaborator     Peder Sather Center        USD 25k (€23k)
+  2015--2016       Participant      Peder Sather Center        USD 25k (€23k)
                                     for Advanced Study  
                                     Grant --- *Advanced 
                                     Computational       
@@ -136,23 +149,39 @@ Supervisors: Morten Hjorth-Jensen (main), Hans Petter Langtangen
 ## Research output
 
 :::{.callout-tip}
-### Bibliographical summary --- 11 September 2026 
+### Bibliographical summary --- November 2026 
 
 **49
 peer-reviewed journal articles** in mathematics, physics, and
  chemistry\
  **1 published book chapter**\
  **6 single-author papers** (2008--2023)\
- **1,835 citations · h-index 22**
+ **1,884 citations · h-index 22 (Google Scholar)**
 :::
+
+### Selected invited talks (last five years)
+
+-   *A mathematical approach to CC theory.* Oberwolfach Workshop 2511:
+    Mathematical Methods in Quantum Chemistry, Mathematisches
+    Forschungsinstitut Oberwolfach, Germany (2025).
+-   *Time evolution using linear combinations of Gaussians.* Advances in
+    N-body Computations, ICMS@Oxford, Wolfson College, Oxford, UK (2022).
+-   *MRCC methods based on the bivariational principle and why the
+    tensor-network people should care.* IPAM Workshop II: Tensor Network
+    States and Applications, UCLA, USA (2021, online).
 
 ## Teaching experience
 
 ### Course leadership and primary teaching
 
-**2025--present --- KJM5600/9600, Quantum Chemistry** (MSc/PhD level)\
+**2027--present --- KJM3650/4650, Computations for Quantum Chemistry**
+(BSc/MSc level)\
+Course administrator and lecturer from spring 2027, Department of
+Chemistry, University of Oslo. New course replacing KJM5600/9600.
+
+**2025--2026 --- KJM5600/9600, Quantum Chemistry** (MSc/PhD level)\
 Course administrator and lecturer (100% of course), Department of
-Chemistry, University of Oslo.
+Chemistry, University of Oslo. Discontinued.
 
 **2024--present --- KJM2601, Quantum Chemistry and Spectroscopy** (BSc
 level)\
@@ -267,7 +296,6 @@ during PhD studies.
 -   **Member, Young Academy of Norway** (2014--2019); membership by
     application and selection based on academic merit, profile, and
     diversity.
--   In-house graphical designer, Hylleraas Centre.
 -   Organized weekly seminars at the Centre for Theoretical and
     Computational Chemistry (2015).
 

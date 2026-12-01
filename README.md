@@ -71,3 +71,12 @@ building its project context, *before* pre-render scripts run, so the include
 target must already exist on disk for a clean checkout to render successfully.
 Because generation is deterministic, the file only changes when the `.bib`
 content actually changes.
+
+## Blog
+
+`blog/index.qmd` lists dated posts from `blog/posts/` automatically. Add a
+new post as `blog/posts/<slug>/index.qmd` with `title`, `description`, `author`,
+`date`, and `categories` in its YAML front matter, then run `quarto render`.
+Use ordinary fenced `python` blocks for illustrative code that should not
+execute during the website build. Commit the source and rendered `docs/`
+output together, following the existing GitHub Pages workflow.

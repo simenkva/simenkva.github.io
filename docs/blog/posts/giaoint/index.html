@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Simen Kvaal">
+<meta name="dcterms.date" content="2026-11-21">
+<meta name="description" content="A vibe-coded Gaussian integral engine for quantum chemistry in magnetic fields.">
+
+<title>GIAOINT – Simen Kvaal</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-0a6b7249c26820e032cb0bd839ff02b1.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-a46694adb336680928ad4079e5d0b138.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-415aa188d6ff3f798dee3122b587828f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-a46694adb336680928ad4079e5d0b138.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../styles.css">
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Simen Kvaal</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../github.html"> 
+<span class="menu-text">GitHub</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../cv.html"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#why-london-orbitals" id="toc-why-london-orbitals" class="nav-link active" data-scroll-target="#why-london-orbitals">Why London orbitals?</a></li>
+  <li><a href="#available-operators-and-interfaces" id="toc-available-operators-and-interfaces" class="nav-link" data-scroll-target="#available-operators-and-interfaces">Available operators and interfaces</a></li>
+  <li><a href="#installation" id="toc-installation" class="nav-link" data-scroll-target="#installation">Installation</a></li>
+  <li><a href="#a-finite-field-molecular-calculation" id="toc-a-finite-field-molecular-calculation" class="nav-link" data-scroll-target="#a-finite-field-molecular-calculation">A finite-field molecular calculation</a></li>
+  <li><a href="#electron-repulsion-without-a-dense-tensor" id="toc-electron-repulsion-without-a-dense-tensor" class="nav-link" data-scroll-target="#electron-repulsion-without-a-dense-tensor">Electron repulsion without a dense tensor</a></li>
+  <li><a href="#parallel-evaluation-and-measured-performance" id="toc-parallel-evaluation-and-measured-performance" class="nav-link" data-scroll-target="#parallel-evaluation-and-measured-performance">Parallel evaluation and measured performance</a></li>
+  <li><a href="#analytic-derivatives-and-gradient-assembly" id="toc-analytic-derivatives-and-gradient-assembly" class="nav-link" data-scroll-target="#analytic-derivatives-and-gradient-assembly">Analytic derivatives and gradient assembly</a></li>
+  <li><a href="#independent-operator-fields-and-origins" id="toc-independent-operator-fields-and-origins" class="nav-link" data-scroll-target="#independent-operator-fields-and-origins">Independent operator fields and origins</a></li>
+  <li><a href="#numerical-validation" id="toc-numerical-validation" class="nav-link" data-scroll-target="#numerical-validation">Numerical validation</a></li>
+  <li><a href="#documentation-and-literature" id="toc-documentation-and-literature" class="nav-link" data-scroll-target="#documentation-and-literature">Documentation and literature</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">GIAOINT</h1>
+  <div class="quarto-categories">
+    <div class="quarto-category">Quantum chemistry</div>
+    <div class="quarto-category">Scientific software</div>
+    <div class="quarto-category">Magnetic fields</div>
+    <div class="quarto-category">AI</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    A vibe-coded Gaussian integral engine for quantum chemistry in magnetic fields.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Simen Kvaal </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">21 November 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Calculations of atoms and molecules in magnetic fields require both a suitable orbital representation and integral algorithms that respect its complex structure. <a href="https://github.com/simenkva/GIAOINT">GIAOINT</a> is an open-source library for atomic-orbital integrals over <em>gauge-including atomic orbitals</em> (GIAOs), also known as <em>London orbitals</em>. Version <strong>0.11.0 is available on <a href="https://pypi.org/project/giao-integrals/0.11.0/">PyPI</a></strong>. It combines a C++20 implementation with a Python interface that returns NumPy arrays. This post describes the capabilities and conventions of that release.</p>
+<p>The library supplies integrals to electronic-structure programs. Applications include finite-field self-consistent-field and correlated calculations, and the development of magnetic-response and time-dependent methods. Solving the electronic many-body problem, transforming integrals to molecular orbitals, and assembling a complete response theory remain the responsibility of the calling program.</p>
+<section id="why-london-orbitals" class="level2">
+<h2 class="anchored" data-anchor-id="why-london-orbitals">Why London orbitals?</h2>
+<p>For a uniform magnetic field <span class="math inline">\(\mathbf B\)</span>, the symmetric-gauge vector potential is</p>
+<p><span class="math display">\[
+\mathbf A_{\mathbf O}(\mathbf r)
+= \frac{1}{2}\mathbf B\times(\mathbf r-\mathbf O),
+\]</span></p>
+<p>where <span class="math inline">\(\mathbf O\)</span> is an arbitrary gauge origin. In atomic units, the spatial one-electron kinetic operator is <span class="math inline">\(\tfrac12[\mathbf p+\mathbf A_{\mathbf O}(\mathbf r)]^2\)</span>, with <span class="math inline">\(\mathbf p=-i\nabla\)</span>. A finite basis of ordinary, field-independent Gaussian functions generally introduces an artificial dependence on <span class="math inline">\(\mathbf O\)</span>.</p>
+<p>A London orbital attaches a field-dependent phase to a Gaussian centered at <span class="math inline">\(\mathbf R_\mu\)</span>:</p>
+<p><span class="math display">\[
+\chi_\mu^{\mathbf B}(\mathbf r)
+= \exp\!\left[-\frac{i}{2}
+\bigl(\mathbf B\times(\mathbf R_\mu-\mathbf O)\bigr)\cdot\mathbf r\right]
+\phi_\mu(\mathbf r).
+\]</span></p>
+<p>Changing the gauge origin multiplies every orbital by the same position-dependent phase. Local scalar matrix elements and Coulomb pair densities are therefore invariant; the physical kinetic energy is invariant when the vector potential is transformed consistently. This construction makes gauge-origin-independent calculations possible within a finite orbital basis. The canonical kinetic matrix alone is a gauge-dependent intermediate.</p>
+<p>The resulting integrals are generally complex. GIAOINT evaluates them using a McMurchie–Davidson/Hermite formulation with complex Boys functions. The implementation exposes primitive, shell, and basis-level interfaces, together with a <code>Molecule</code> interface for routine calculations.</p>
+</section>
+<section id="available-operators-and-interfaces" class="level2">
+<h2 class="anchored" data-anchor-id="available-operators-and-interfaces">Available operators and interfaces</h2>
+<p>The basic operator set includes overlap, Cartesian moments, spatial gradients, canonical momentum, canonical and physical magnetic kinetic energy, nuclear attraction, and four-center electron repulsion. Geometry input may be supplied directly or through an XYZ file. Named basis sets and Gaussian94/NWChem files are supported through <a href="https://www.basissetexchange.org/">Basis Set Exchange</a>.</p>
+<p>The output basis is <strong>Cartesian</strong>: a d shell contains six functions and an f shell ten. Results use atomic units and C-contiguous <code>complex128</code> arrays, including at zero field. Basis functions follow the library’s documented shell and Cartesian ordering. The molecule wrapper supports all-electron Gaussian bases; effective core potentials and spherical-harmonic transformations are outside its present scope.</p>
+<p>Analytic derivatives include nuclear-center, magnetic-field, and mixed nuclear/field responses, with separate moment-origin derivatives. Atom-resolved assembly and streamed density contractions support gradient implementations. Independent-origin kinetic angular momentum, Cartesian second moments, and magnetic kinetic operators with a separate operator field supply integrals for time-dependent magnetic methods.</p>
+</section>
+<section id="installation" class="level2">
+<h2 class="anchored" data-anchor-id="installation">Installation</h2>
+<p>Use Python 3.11–3.14. In a fresh virtual environment on Linux or macOS:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> venv .venv</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> .venv/bin/activate</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip install <span class="at">--upgrade</span> pip</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip install <span class="st">'giao-integrals[molecule]==0.11.0'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The <code>molecule</code> extra installs Basis Set Exchange for named bases and standard basis-file parsing. Binary wheels are provided for Linux x86_64/aarch64 and macOS 15 or newer on Apple Silicon and Intel. The distribution name is <code>giao-integrals</code>; the Python import is <code>giao_integrals</code>.</p>
+<p>A source installation requires a C++20 compiler. To build the same release from its source tag:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/simenkva/GIAOINT.git</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> GIAOINT</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> checkout v0.11.0</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip install <span class="st">'.[molecule]'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>On macOS, source builds require the Xcode Command Line Tools; Homebrew’s <code>libomp</code> can provide OpenMP. Linux GCC installations normally provide OpenMP support. Automatic configuration falls back to serial evaluation when an appropriate runtime is unavailable.</p>
+<p>For macOS <strong>conda</strong> environments, prefer a source build inside the intended environment: it can select that environment’s OpenMP runtime. A binary wheel and another scientific package may otherwise load separate copies of <code>libomp</code>, producing <code>OMP: Error #15</code>. Limiting BLAS threads does not resolve a runtime conflict. See the <a href="https://github.com/simenkva/GIAOINT/blob/v0.11.0/docs/installation.md">installation guide</a> for runtime configuration and serial-build options.</p>
+</section>
+<section id="a-finite-field-molecular-calculation" class="level2">
+<h2 class="anchored" data-anchor-id="a-finite-field-molecular-calculation">A finite-field molecular calculation</h2>
+<p>Save the following as <code>water_giaoint.py</code> and run <code>python water_giaoint.py</code> in the environment above. The geometry is given explicitly in bohr, and both the magnetic field and its off-center gauge origin are specified in atomic units.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> giao_integrals <span class="im">as</span> gi</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>field <span class="op">=</span> gi.MagneticField(</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    (<span class="fl">0.05</span>, <span class="op">-</span><span class="fl">0.03</span>, <span class="fl">0.2</span>),</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    gauge_origin<span class="op">=</span>(<span class="fl">0.37</span>, <span class="op">-</span><span class="fl">0.29</span>, <span class="fl">0.43</span>),</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>mol <span class="op">=</span> gi.Molecule(</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    [</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>        (<span class="st">"O"</span>, (<span class="fl">0.0</span>, <span class="fl">0.0</span>, <span class="fl">0.0</span>)),</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>        (<span class="st">"H"</span>, (<span class="fl">0.0</span>, <span class="fl">0.0</span>, <span class="fl">1.8</span>)),</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>        (<span class="st">"H"</span>, (<span class="fl">1.7</span>, <span class="fl">0.0</span>, <span class="op">-</span><span class="fl">0.5</span>)),</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    ],</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    basis<span class="op">=</span><span class="st">"STO-3G"</span>,</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    unit<span class="op">=</span><span class="st">"bohr"</span>,</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    field<span class="op">=</span>field,</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>S <span class="op">=</span> mol.overlap()</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>H <span class="op">=</span> mol.core_hamiltonian()  <span class="co"># physical magnetic kinetic + nuclear attraction</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>chol <span class="op">=</span> mol.cholesky_eri(threshold<span class="op">=</span><span class="fl">1e-8</span>, threads<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>L <span class="op">=</span> chol.vectors</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"AO count:"</span>, mol.ao_count)</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Matrix shapes:"</span>, S.shape, H.shape)</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Cholesky shape:"</span>, L.shape)  <span class="co"># (rank, nao, nao)</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Largest residual diagonal:"</span>, chol.max_residual_diagonal)</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Vector storage / MiB:"</span>, L.nbytes <span class="op">/</span> <span class="dv">1024</span><span class="op">**</span><span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>H</code> is a spatial one-electron matrix; it contains neither electron–electron mean-field terms nor nuclear repulsion. The example does not perform an SCF calculation or evaluate a total molecular energy.</p>
+<p>XYZ input defaults to ångström. For comparisons at tight tolerances, convert coordinates once and give both programs the same bohr coordinates: GIAOINT uses the CODATA 2022 conversion, while some other programs use an older value.</p>
+</section>
+<section id="electron-repulsion-without-a-dense-tensor" class="level2">
+<h2 class="anchored" data-anchor-id="electron-repulsion-without-a-dense-tensor">Electron repulsion without a dense tensor</h2>
+<p>The memory required for a dense complex ERI tensor grows as <span class="math inline">\(16n^4\)</span> bytes for <span class="math inline">\(n\)</span> atomic orbitals. At <span class="math inline">\(n=152\)</span>, this is approximately 7.95 GiB, before any molecular-orbital transformation. GIAOINT offers canonical shell-quartet batches through <code>eri_batches()</code> and Cholesky vectors through <code>cholesky_eri()</code>. Both permit downstream algorithms to avoid dense AO storage.</p>
+<p>The complex convention is essential. With conjugated bra functions, chemists’ integrals obey</p>
+<p><span class="math display">\[
+(\mu\nu|\lambda\sigma)=(\lambda\sigma|\mu\nu),
+\qquad
+(\mu\nu|\lambda\sigma)^*=(\nu\mu|\sigma\lambda).
+\]</span></p>
+<p>The pair matrix <span class="math inline">\(V_{\mu\nu,\lambda\sigma}=(\mu\nu|\lambda\sigma)\)</span> is complex symmetric. Cholesky factorization is instead applied to the Hermitian positive-semidefinite matrix <span class="math inline">\(W_{\mu\nu,\lambda\sigma}=(\nu\mu|\lambda\sigma)\)</span>, with all <span class="math inline">\(n^2\)</span> ordered pairs retained. The returned tensor has the reconstruction convention</p>
+<p><span class="math display">\[
+(\mu\nu|\lambda\sigma)
+\approx \sum_{P=1}^{M}
+L_{P\mu\nu}\,\overline{L_{P\sigma\lambda}}.
+\]</span></p>
+<p>The reversed indices in the conjugated factor must be retained. At zero field, the vectors are real symmetric and this reduces to the usual real Cholesky expression. Factor storage scales as <span class="math inline">\(O(Mn^2)\)</span>, together with bounded workspace. The threshold controls the largest remaining diagonal of <span class="math inline">\(W\)</span>; for a positive-semidefinite residual, the Schwarz inequality bounds each remaining matrix element by that same threshold. At numerical exhaustion, the implementation reports the achieved residual rather than promising an exact zero.</p>
+<p>For a small verification calculation only, the example can be extended with:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>exact <span class="op">=</span> mol.eri(max_bytes<span class="op">=</span><span class="dv">32</span> <span class="op">*</span> <span class="dv">1024</span><span class="op">**</span><span class="dv">2</span>, threads<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>reconstructed <span class="op">=</span> np.einsum(<span class="st">"Pmn,Psl-&gt;mnls"</span>, L, L.conj())</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Maximum ERI error:"</span>, np.<span class="bu">max</span>(np.<span class="bu">abs</span>(exact <span class="op">-</span> reconstructed)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This check deliberately allocates dense tensors. A production calculation should consume the vectors directly. The optional <code>max_bytes</code> argument to <code>cholesky_eri()</code> limits the returned arrays; it is not a process-memory limit.</p>
+</section>
+<section id="parallel-evaluation-and-measured-performance" class="level2">
+<h2 class="anchored" data-anchor-id="parallel-evaluation-and-measured-performance">Parallel evaluation and measured performance</h2>
+<p>OpenMP distributes independent integral work across threads. An explicit <code>threads=1</code> requests serial execution; <code>gi.set_num_threads(4)</code> sets a process-wide default. <code>gi.build_info()</code> reports the compiled OpenMP support, runtime, and configured thread count. NumPy/BLAS threading is configured separately.</p>
+<p>The repository includes an <a href="https://github.com/simenkva/GIAOINT/blob/v0.11.0/examples/atom_cholesky_timing.py">atom timing script</a>. From the source checkout:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="va">OPENBLAS_NUM_THREADS</span><span class="op">=</span>1 <span class="va">VECLIB_MAXIMUM_THREADS</span><span class="op">=</span>1 <span class="dt">\</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="ex">python</span> examples/atom_cholesky_timing.py <span class="at">--threads</span> 1 2 4</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>It reports rank, memory, residual, and timings, and checks bitwise equality of factors and pivots across thread counts. The default Ne/cc-pVDZ case is small; larger benchmarks are available through its command-line options. For a single atom, the common London phase cancels in each pair density, so its ERIs are field-independent even when a finite field is supplied.</p>
+<p>Cholesky generation evaluates selected diagonal and column entries in native code. On the development macOS arm64 host, Ne in unique uncontracted aug-cc-pCVQZ (152 Cartesian AOs), at a threshold of <span class="math inline">\(10^{-8}\)</span>, took 34.34 s with one thread and 7.83 s with twelve. The rank was 1052, and vectors and pivots were bitwise identical across all measured thread counts. Peak process RSS across the measured Ne and Be runs was approximately 0.92 GiB.</p>
+<p>These are single-run observations on a shared developer machine, rather than portable performance guarantees. The <a href="https://github.com/simenkva/GIAOINT/blob/v0.11.0/docs/release_0_11_report.md">validation report</a> records the environment, all 1/4/8/12-thread timings, memory definitions, and raw data. Selected-entry evaluation avoids generating full shell quartets solely to extract a diagonal or a few columns. The projection reductions account for a substantial fraction of the remaining threaded runtime.</p>
+</section>
+<section id="analytic-derivatives-and-gradient-assembly" class="level2">
+<h2 class="anchored" data-anchor-id="analytic-derivatives-and-gradient-assembly">Analytic derivatives and gradient assembly</h2>
+<p>Derivative interfaces differentiate both Gaussian factors and London phases. They distinguish basis-center motion, attraction-potential-center motion, magnetic-field response, and moment-origin response. This distinction is necessary when assembling molecular derivatives: moving a nucleus changes both its basis functions and its attraction potential, whereas an independently defined moment origin need not move with any atom.</p>
+<p>The <code>Molecule</code> methods assemble atom-resolved overlap, kinetic, physical magnetic kinetic, nuclear-attraction, and moment derivatives. Their nuclear responses have shape <code>(natom, 3, nao, nao)</code>; mixed nuclear/field responses add a field axis, giving <code>(natom, 3, 3, nao, nao)</code>. Moment calls return the origin response separately. Continuing the water example:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>moment_origin <span class="op">=</span> (<span class="fl">0.2</span>, <span class="fl">0.3</span>, <span class="op">-</span><span class="fl">0.1</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>dR_moment, dOrigin_moment <span class="op">=</span> mol.moment_nuclear_derivatives(</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    (<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>), origin<span class="op">=</span>moment_origin, threads<span class="op">=</span><span class="dv">1</span>,</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>dRdB_moment, dOrigindB_moment <span class="op">=</span> mol.moment_mixed_derivatives(</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    (<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>), origin<span class="op">=</span>moment_origin, threads<span class="op">=</span><span class="dv">1</span>,</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Atom and origin derivatives:"</span>, dR_moment.shape, dOrigin_moment.shape)</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Mixed atom/field derivatives:"</span>, dRdB_moment.shape)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The origin response is not assigned to any atom. The gauge origin remains fixed in these derivatives; the ordinary Gaussian and London-phase responses are included. These are literal integral derivatives, with no electronic-charge or force sign applied.</p>
+<p>For the two-electron contribution, <code>mol.eri_derivative_contraction()</code> contracts streamed ERI derivatives with Coulomb/exchange density pairs or a supplied dense two-particle density. For example, a Coulomb pair <span class="math inline">\((P,Q)\)</span> contributes</p>
+<p><span class="math display">\[
+g^{\mathrm J}_{A a}
+=\sum_{\mu\nu\lambda\sigma}
+\frac{\partial(\mu\nu|\lambda\sigma)}{\partial R_{A a}}
+P_{\nu\mu}Q_{\sigma\lambda}.
+\]</span></p>
+<p>The densities are held fixed. No implicit density conjugation, exchange sign, or factor of one half is applied. The routine returns a complex <code>(natom, 3)</code> array and expands the canonical shell-quartet symmetries, including their center slots, internally. It avoids an AO ERI derivative tensor; a supplied dense two-particle density still has its own quartic storage cost. Screening is opt-in, and its per-integral-component bound does not bound the final contracted error. Density response and the remaining terms in an energy gradient must be supplied by the electronic-structure program.</p>
+</section>
+<section id="independent-operator-fields-and-origins" class="level2">
+<h2 class="anchored" data-anchor-id="independent-operator-fields-and-origins">Independent operator fields and origins</h2>
+<p>Time-dependent magnetic calculations may require the field in an operator to differ from the field defining the orbital phases. GIAOINT represents these choices separately. For a molecule whose phases are set by <span class="math inline">\((\mathbf B_0,\mathbf O_0)\)</span>, the kinetic angular momentum about an independent origin <span class="math inline">\(\mathbf G\)</span> is</p>
+<p><span class="math display">\[
+(\mathbf r-\mathbf G)\times\boldsymbol\pi_0,
+\qquad
+\boldsymbol\pi_0=\mathbf p+
+\tfrac12\mathbf B_0\times(\mathbf r-\mathbf O_0).
+\]</span></p>
+<p>Both canonical angular momentum and the vector-potential contribution are included. The magnetic kinetic variant instead accepts an operator field <span class="math inline">\(\mathbf C\)</span> and origin <span class="math inline">\(\mathbf G\)</span>, evaluating <span class="math inline">\(\tfrac12[\mathbf p+\tfrac12\mathbf C\times(\mathbf r-\mathbf G)]^2\)</span> while keeping the London phases fixed. Cartesian second moments about <span class="math inline">\(\mathbf G\)</span> use the existing moment interface:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>operator_origin <span class="op">=</span> (<span class="fl">0.2</span>, <span class="fl">0.3</span>, <span class="op">-</span><span class="fl">0.1</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>LKx <span class="op">=</span> mol.kinetic_angular_momentum(<span class="st">"x"</span>, origin<span class="op">=</span>operator_origin, threads<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>TC <span class="op">=</span> mol.magnetic_kinetic_operator(</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    operator_field<span class="op">=</span>(<span class="op">-</span><span class="fl">0.12</span>, <span class="fl">0.08</span>, <span class="fl">0.19</span>),</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    origin<span class="op">=</span>operator_origin,</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    threads<span class="op">=</span><span class="dv">1</span>,</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>Qxy <span class="op">=</span> gi.moment(</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    mol.basis, (<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>), origin<span class="op">=</span>operator_origin, field<span class="op">=</span>mol.field,</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Operator matrix shapes:"</span>, LKx.shape, TC.shape, Qxy.shape)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>These are building blocks for time propagation and response theory. Dedicated NMR shielding and spin–spin operators, derivatives of Cholesky vectors, and spherical transformations remain outside the implementation.</p>
+</section>
+<section id="numerical-validation" class="level2">
+<h2 class="anchored" data-anchor-id="numerical-validation">Numerical validation</h2>
+<p>The 0.11.0 release source passes 681 tests, with serial/OpenMP, sanitizer, source-install, conda, and wheel checks. Validation includes an independent Python reference, finite differences, gauge-origin and symmetry tests, and selected comparisons with PySCF/libcint. The independent-origin/operator-field tests cover Hermiticity, origin sum rules, and operator-field finite differences at fixed phases. Such checks establish the tested numerical behavior; they do not replace validation of a downstream energy, gradient, or response calculation.</p>
+</section>
+<section id="documentation-and-literature" class="level2">
+<h2 class="anchored" data-anchor-id="documentation-and-literature">Documentation and literature</h2>
+<p>GIAOINT is distributed under the BSD 3-Clause license. The <a href="https://github.com/simenkva/GIAOINT">repository</a> contains the source, examples, tests, and the following entry points:</p>
+<ul>
+<li><a href="https://github.com/simenkva/GIAOINT/blob/v0.11.0/docs/user_manual.md">User manual</a> and <a href="https://github.com/simenkva/GIAOINT/blob/v0.11.0/docs/api.md">API documentation</a>.</li>
+<li><a href="https://github.com/simenkva/GIAOINT/blob/v0.11.0/docs/mathematical_specification.md">Mathematical conventions</a> and <a href="https://github.com/simenkva/GIAOINT/blob/v0.11.0/docs/cholesky_eri.md">Cholesky formulation</a>.</li>
+<li><a href="https://github.com/simenkva/GIAOINT/blob/v0.11.0/docs/release_0_11_report.md">Validation and benchmarks</a>.</li>
+<li><a href="https://pypi.org/project/giao-integrals/0.11.0/">PyPI distribution, version 0.11.0</a>.</li>
+</ul>
+<p>For the theoretical background, see F. London, <em>J. Phys. Radium</em> <strong>8</strong>, 397–409 (1937), <a href="https://doi.org/10.1051/jphysrad:01937008010039700">doi:10.1051/jphysrad:01937008010039700</a>; E. I. Tellgren, A. Soncini, and T. Helgaker, <em>J. Chem. Phys.</em> <strong>129</strong>, 154114 (2008), <a href="https://doi.org/10.1063/1.2996525">doi:10.1063/1.2996525</a>; and L. E. McMurchie and E. R. Davidson, <em>J. Comput. Phys.</em> <strong>26</strong>, 218–231 (1978), <a href="https://doi.org/10.1016/0021-9991(78)90092-X">doi:10.1016/0021-9991(78)90092-X</a>.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
