@@ -6,6 +6,7 @@ date: 2026-12-7
 date-format: "D MMMM YYYY"
 categories: [quantum dynamics, finite elements, demo]
 toc: true
+draft: true
 toc-depth: 2
 code-copy: true
 ---

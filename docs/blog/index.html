@@ -89,7 +89,7 @@ ul.task-list li input[type="checkbox"] {
     const options = {
       valueNames: ['listing-date','listing-title','listing-description','listing-categories',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] },{ data: ['listing-file-modified-sort'] }],
       
-      searchColumns: ["listing-date","listing-title","listing-author","listing-image","listing-description","listing-categories"],
+      searchColumns: ["listing-categories"],
     };
 
     window['quarto-listings'] = window['quarto-listings'] || {};
@@ -193,7 +193,7 @@ window.Quarto = {
 <!-- sidebar -->
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-    <h5 class="quarto-listing-category-title">Categories</h5><div class="quarto-listing-category category-default"><div class="category" data-category="">All <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZGVtbw==">demo <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZmluaXRlJTIwZWxlbWVudHM=">finite elements <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cXVhbnR1bSUyMGR5bmFtaWNz">quantum dynamics <span class="quarto-category-count">(1)</span></div></div></div>
+    <h5 class="quarto-listing-category-title">Categories</h5><div class="quarto-listing-category category-default"><div class="category" data-category="">All <span class="quarto-category-count">(0)</span></div></div></div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
 
@@ -227,32 +227,7 @@ window.Quarto = {
 
 <div class="quarto-listing quarto-listing-container-default" id="listing-listing">
 <div class="list quarto-listing-default">
-<div class="quarto-post image-right" data-index="0" data-categories="cXVhbnR1bSUyMGR5bmFtaWNzJTJDZmluaXRlJTIwZWxlbWVudHMlMkNkZW1v" data-listing-date-sort="1796598000000" data-listing-file-modified-sort="1796719156816" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="13" data-listing-word-count-sort="2585">
-<div class="body">
-<h3 class="no-anchor listing-title">
-<a href="../blog/posts/h2plus/index.html" class="no-external">H₂⁺ on a grid: prolate spheroidal coordinates and FEM-DVR</a>
-</h3>
-<div class="listing-categories">
 
-<div class="listing-category" onclick="window.quartoListingCategory('cXVhbnR1bSUyMGR5bmFtaWNz'); return false;">quantum dynamics</div>
-
-<div class="listing-category" onclick="window.quartoListingCategory('ZmluaXRlJTIwZWxlbWVudHM='); return false;">finite elements</div>
-
-<div class="listing-category" onclick="window.quartoListingCategory('ZGVtbw=='); return false;">demo</div>
-
-</div>
-<div class="delink listing-description"><a href="../blog/posts/h2plus/index.html" class="no-external">
-<p>How we discretize one-electron diatomic orbitals without cusp conditions: prolate spheroidal coordinates, a Gauss–Jacobi DVR in one direction and a finite-element DVR in the other.</p>
-</a></div>
-</div>
-<div class="metadata">
-<a href="../blog/posts/h2plus/index.html" class="no-external">
-<div class="listing-date">
-7 Dec 2026
-</div>
-</a>
-</div>
-</div>
 </div>
 <div class="listing-no-matching d-none">No matching items</div>
 </div></main> <!-- /main -->
