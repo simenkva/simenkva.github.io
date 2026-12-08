@@ -10,6 +10,7 @@ This is a collection of some of my public personal GitHub repositories, with ped
 | [dst_tdse](https://github.com/simenkva/dst_tdse){target="_blank"} | Discrete-sine-transform based solver for the time-dependent Schrödinger equation in multiple dimensions. |
 | [quarto-revtex-template](https://github.com/simenkva/quarto-revtex-template){target="_blank"} | Claude Opus 5.5-coded template for manuscript authoring with [quarto](https://www.quarto.org){target="_blank"}, using REVTeX-4.2. Ut supports STIX TWO fonts, and has a custom python plot style module that makes publishing quality figures a breeze! |
 | [quarto-canvas](https://github.com/simenkva/quarto-canvas){target="_blank"} | Codex-coded extension for [quarto](https://www.quarto.org){target="_blank"} that renders Obsidian canvases in quarto websites. |
+| [quarto_book_styles](https://github.com/simenkva/quarto_book_styles){target="_blank"} | This repos contains ready-to-use styles for quarto books. |
 | [ultra_fractal_tools](https://github.com/simenkva/ultra_fractal_tools){target="_blank"} | Support for [Ultra Fractal](https://www.ultrafractal.com){target="_blank"} formula files in VSCode, including a Codex skill. |
 | [Orbitals](https://github.com/simenkva/Orbitals){target="_blank"} | Hydrogen orbital visualizer. Coded with Codex. Link to live simulation: [Orbitals](https://simenkva.github.io/Orbitals){target="_blank"} |
 | [FEMDVR](https://github.com/simenkva/FEMDVR){target="_blank"} | A simple implementation of the Finite Element Discrete Variable Representation method. |

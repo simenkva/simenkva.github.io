@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Simen Kvaal">
+<meta name="dcterms.date" content="2026-12-07">
+<meta name="description" content="How we discretize one-electron diatomic orbitals without cusp conditions: prolate spheroidal coordinates, a Gauss–Jacobi DVR in one direction and a finite-element DVR in the other.">
+
+<title>H₂⁺ on a grid: prolate spheroidal coordinates and FEM-DVR – Simen Kvaal</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-0a6b7249c26820e032cb0bd839ff02b1.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-74a984d1c78be07d2565cd26a2894eaa.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-b5d49a9875c6a8f956bba22f9db36780.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-74a984d1c78be07d2565cd26a2894eaa.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../styles.css">
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Simen Kvaal</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../blog/index.html"> 
+<span class="menu-text">Blog</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../github.html"> 
+<span class="menu-text">GitHub</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../cv.html"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#the-physical-system" id="toc-the-physical-system" class="nav-link active" data-scroll-target="#the-physical-system">The physical system</a></li>
+  <li><a href="#prolate-spheroidal-coordinates" id="toc-prolate-spheroidal-coordinates" class="nav-link" data-scroll-target="#prolate-spheroidal-coordinates">Prolate spheroidal coordinates</a></li>
+  <li><a href="#the-discretization" id="toc-the-discretization" class="nav-link" data-scroll-target="#the-discretization">The discretization</a></li>
+  <li><a href="#how-well-does-it-work" id="toc-how-well-does-it-work" class="nav-link" data-scroll-target="#how-well-does-it-work">How well does it work?</a></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary">Summary</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">H₂⁺ on a grid: prolate spheroidal coordinates and FEM-DVR</h1>
+  <div class="quarto-categories">
+    <div class="quarto-category">quantum dynamics</div>
+    <div class="quarto-category">finite elements</div>
+    <div class="quarto-category">demo</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    How we discretize one-electron diatomic orbitals without cusp conditions: prolate spheroidal coordinates, a Gauss–Jacobi DVR in one direction and a finite-element DVR in the other.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Simen Kvaal </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">7 December 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>For quantum dynamics of many-electron systems, a major challenge is devising efficient representations of time-dependent orbitals to resolve complicated motion like ionization and high-harmonic generation dynamics. In this blog post, I will show how we use <em>prolate spheroidal coordinates</em> for the <span class="math inline">\(H_2+\)</span> system in the clamped-nuclei approximation.</p>
+<p>Quantum chemists reading this may say: What are accurate orbitals a problem? Why not just use gaussian orbitals like “everyone else” in quantum chemistry? After all, they work perfectly fine for electronic ground states. The problem is exactly this - gaussian atomic orbitals are mostly tailored for the ground state, and their localized nature means that they will have a hard time describing electronic motion that is <em>unbound</em>. Yes, experiments have been done with augmented Gaussian basis sets, but they struggle with, among other things, near linear independence and poor convergence.</p>
+<p>For atoms (e.g., the hydrogen atom), spherical coordinates are perfectly</p>
+<ul>
+<li><strong>Multiple nuclei:</strong> Where atoms have a single nucleus, the present ion has two nuclei separated by a distance <span class="math inline">\(R\)</span>. The standard approach for atoms of using spherical coordinates do not lead to high-accuracy orbitals due to the two Coulomb centers.</li>
+<li>**</li>
+</ul>
+<p>In this blog post, I will show how</p>
+<p>We have a <a href="https://ansatz.no/h2plus_demo/">browser demo</a> that solves the time-dependent Schrödinger equation for H₂⁺ (or any one-electron diatomic with nuclear charges <span class="math inline">\(Z_A\)</span> and <span class="math inline">\(Z_B\)</span>) in an intense laser pulse. It runs on the GPU at about ten thousand time steps per second. The speed and the accuracy both come from the spatial discretization, which is the subject of this post. The time stepping, the GPU kernels and an extension to time-dependent Hartree–Fock will get a post of their own.</p>
+<p>In brief:</p>
+<ul>
+<li>the electron is described in <strong>prolate spheroidal coordinates</strong> <span class="math inline">\((\xi, \eta, \varphi)\)</span>, with the nuclei at the foci;</li>
+<li><span class="math inline">\(\eta\)</span> is discretized with a <strong>Gauss–Jacobi DVR</strong> and <span class="math inline">\(\xi\)</span> with a <strong>finite-element DVR</strong>, giving a tensor-product grid;</li>
+<li><strong>no grid point sits on a nucleus</strong>, and <strong>no cusp condition is imposed</strong>;</li>
+<li>the Coulomb potential and the overlap matrix are <strong>diagonal</strong>, and the Hamiltonian is a <strong>Kronecker sum</strong> of a <span class="math inline">\(\xi\)</span> part and an <span class="math inline">\(\eta\)</span> part.</li>
+</ul>
+<p>With 250 × 24 = 6000 grid points, the ground-state energy of H₂⁺ at <span class="math inline">\(R = 2\)</span> bohr comes out as <span class="math inline">\(-1.1026342145\)</span> hartree, correct to all digits shown.</p>
+<section id="the-physical-system" class="level2">
+<h2 class="anchored" data-anchor-id="the-physical-system">The physical system</h2>
+<p>Two nuclei with charges <span class="math inline">\(Z_A\)</span> and <span class="math inline">\(Z_B\)</span> are clamped on the <span class="math inline">\(z\)</span> axis at <span class="math inline">\(z = \mp a\)</span>, so the internuclear distance is <span class="math inline">\(R = 2a\)</span>. One electron moves in their field. In atomic units the Hamiltonian is</p>
+<p><span class="math display">\[
+H(t) = -\tfrac12 \nabla^2 - \frac{Z_A}{r_A} - \frac{Z_B}{r_B} + E(t)\, z ,
+\]</span></p>
+<p>where <span class="math inline">\(r_A\)</span> and <span class="math inline">\(r_B\)</span> are the distances from the electron to the two nuclei. The last term is a laser field polarized along the molecular axis, in the length gauge. Without the field, this is the textbook H₂⁺ problem: its eigenvalue problem separates in prolate spheroidal coordinates, so essentially exact energies are available for comparison. For <span class="math inline">\(R = 2\)</span> bohr the ground state (<span class="math inline">\(1s\sigma_g\)</span>) has electronic energy <span class="math inline">\(-1.1026342144949\)</span> hartree.</p>
+<p>Two features make this a less-than-trivial problem for a grid:</p>
+<ol type="1">
+<li>The potential has <strong>two Coulomb singularities</strong>, and the wave function has a <strong>cusp</strong> at each nucleus. On a Cartesian grid or in a single-centre spherical expansion, the cusps converge slowly.</li>
+<li>A strong field drives part of the electron <strong>far from the molecule</strong>. The grid must reach tens to hundreds of bohr, while still resolving the region near the nuclei.</li>
+</ol>
+<p>A field along the axis keeps the rotational symmetry about that axis. The azimuthal quantum number <span class="math inline">\(m\)</span> is then conserved, and the problem stays two-dimensional.</p>
+</section>
+<section id="prolate-spheroidal-coordinates" class="level2">
+<h2 class="anchored" data-anchor-id="prolate-spheroidal-coordinates">Prolate spheroidal coordinates</h2>
+<p>The coordinates are built from the two distances:</p>
+<p><span class="math display">\[
+\xi = \frac{r_A + r_B}{R} \in [1, \infty), \qquad
+\eta = \frac{r_A - r_B}{R} \in [-1, 1], \qquad
+\varphi \in [0, 2\pi).
+\]</span></p>
+<p>Equivalently, <span class="math inline">\(r_A = a(\xi + \eta)\)</span>, <span class="math inline">\(r_B = a(\xi - \eta)\)</span> and</p>
+<p><span class="math display">\[
+x = a\sqrt{(\xi^2-1)(1-\eta^2)}\cos\varphi, \quad
+y = a\sqrt{(\xi^2-1)(1-\eta^2)}\sin\varphi, \quad
+z = a\,\xi\eta .
+\]</span></p>
+<p>Surfaces of constant <span class="math inline">\(\xi\)</span> are ellipsoids with the nuclei as foci, and surfaces of constant <span class="math inline">\(\eta\)</span> are hyperboloids with the same foci. Far from the molecule, <span class="math inline">\(r \approx a\xi\)</span>, so <span class="math inline">\(\xi\)</span> plays the role of a radial coordinate and <span class="math inline">\(\eta\)</span> that of <span class="math inline">\(\cos\theta\)</span>.</p>
+<div id="fig-coordinates" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-coordinates-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/coordinates.svg" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-coordinates-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Left: lines of constant <span class="math inline">\(\xi\)</span> (ellipses) and constant <span class="math inline">\(\eta\)</span> (hyperbolas) in a plane containing the molecular axis. Right: the same lines in the computational domain. The molecular axis becomes the boundary of the domain: the internuclear segment is the edge <span class="math inline">\(\xi = 1\)</span>, the axis beyond nucleus A is the edge <span class="math inline">\(\eta = -1\)</span>, and the axis beyond B is <span class="math inline">\(\eta = +1\)</span>. The nuclei sit at the two corners.
+</figcaption>
+</figure>
+</div>
+<p><a href="#fig-coordinates" class="quarto-xref">Figure&nbsp;1</a> shows the map. The whole molecular axis lies on the boundary of the <span class="math inline">\((\xi,\eta)\)</span> half-strip, and the nuclei are at its corners <span class="math inline">\((\xi, \eta) = (1, \pm 1)\)</span>. A grid that has no points on the boundary has, in particular, no points on the nuclei.</p>
+<section id="where-the-singularities-go" class="level3">
+<h3 class="anchored" data-anchor-id="where-the-singularities-go">Where the singularities go</h3>
+<p>The volume element and the Laplacian are</p>
+<p><span class="math display">\[
+dV = a^3(\xi^2 - \eta^2)\, d\xi\, d\eta\, d\varphi ,
+\]</span></p>
+<p><span class="math display">\[
+\nabla^2 = \frac{1}{a^2(\xi^2-\eta^2)}\left[
+\frac{\partial}{\partial\xi}(\xi^2-1)\frac{\partial}{\partial\xi}
++ \frac{\partial}{\partial\eta}(1-\eta^2)\frac{\partial}{\partial\eta}
++ \left(\frac{1}{\xi^2-1} + \frac{1}{1-\eta^2}\right)\frac{\partial^2}{\partial\varphi^2}
+\right].
+\]</span></p>
+<p>The key identity is what happens to the Coulomb potential when it is multiplied by the volume element:</p>
+<p><span class="math display">\[
+(\xi^2-\eta^2)\left(\frac{Z_A}{r_A} + \frac{Z_B}{r_B}\right)
+= \frac{(Z_A+Z_B)\,\xi + (Z_B-Z_A)\,\eta}{a} .
+\]</span></p>
+<p>The right-hand side is a polynomial of degree one. Every matrix element of the potential is an integral of this smooth function against basis functions, so there is nothing singular left to integrate.</p>
+<p>The cusps disappear in the same way. Near nucleus A the wave function behaves like <span class="math inline">\(e^{-Z_A r_A} = e^{-Z_A a(\xi+\eta)}\)</span>, which is an analytic function of <span class="math inline">\(\xi\)</span> and <span class="math inline">\(\eta\)</span>. <a href="#fig-ground-state" class="quarto-xref">Figure&nbsp;2</a> shows the computed ground state in three views. On the molecular axis it has the familiar kinks at the nuclei. As a function of <span class="math inline">\((\xi, \eta)\)</span> it is smooth. A kink appears only because the axis runs along two different edges of the domain, <span class="math inline">\(\xi = 1\)</span> and <span class="math inline">\(\eta = \pm 1\)</span>, which meet at a corner.</p>
+<div id="fig-ground-state" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ground-state-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/ground_state.svg" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ground-state-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: The H₂⁺ ground state at <span class="math inline">\(R = 2\)</span> bohr, computed on the grid described below. (a) <span class="math inline">\(\psi\)</span> in the <span class="math inline">\(xz\)</span> plane. (b) <span class="math inline">\(\psi\)</span> along the molecular axis, with cusps at the nuclei. The colours match the edges in <a href="#fig-coordinates" class="quarto-xref">Figure&nbsp;1</a>. (c) The same function on the computational domain, where it is smooth everywhere. The cusps are corners of the domain.
+</figcaption>
+</figure>
+</div>
+<p>Many grid and basis-set methods build the Kato cusp condition into the representation. Here nothing is imposed. The discretization represents whatever the solution does near the nuclei, which matters for a time-dependent problem, where we would rather not constrain the wave function in advance.</p>
+</section>
+<section id="one-azimuthal-mode" class="level3">
+<h3 class="anchored" data-anchor-id="one-azimuthal-mode">One azimuthal mode</h3>
+<p>For a single azimuthal mode we write</p>
+<p><span class="math display">\[
+\psi(\xi,\eta,\varphi) = \frac{e^{im\varphi}}{\sqrt{2\pi}}\, u(\xi,\eta),
+\qquad
+u = \left[(\xi^2-1)(1-\eta^2)\right]^{|m|/2} g(\xi,\eta) .
+\]</span></p>
+<p>The prefactor gives <span class="math inline">\(u\)</span> the correct behaviour <span class="math inline">\(\rho^{|m|}\)</span> near the axis, where <span class="math inline">\(\rho\)</span> is the distance to the axis, and leaves a smooth function <span class="math inline">\(g\)</span> to be discretized. Insert this into the energy functional and integrate by parts. The <span class="math inline">\(\xi\)</span> part produces a term <span class="math inline">\(-|m|(|m|+1)\)</span> and the <span class="math inline">\(\eta\)</span> part a term <span class="math inline">\(+|m|(|m|+1)\)</span>, both multiplying the same weighted <span class="math inline">\(|g|^2\)</span>, so they cancel. Dividing by <span class="math inline">\(a^3\)</span>, what remains is</p>
+<p><span class="math display">\[
+\frac{\langle\psi|H_0|\psi\rangle}{a^3} =
+\iint w \left\{ \frac{1}{2a^2}\left[(\xi^2-1)|\partial_\xi g|^2 + (1-\eta^2)|\partial_\eta g|^2\right]
+- \frac{(Z_A+Z_B)\xi + (Z_B-Z_A)\eta}{a}\, |g|^2 \right\} d\xi\, d\eta ,
+\]</span></p>
+<p><span class="math display">\[
+\frac{\langle\psi|\psi\rangle}{a^3} = \iint w\,(\xi^2-\eta^2)\,|g|^2\, d\xi\, d\eta ,
+\qquad w(\xi,\eta) = (\xi^2-1)^{|m|}(1-\eta^2)^{|m|} .
+\]</span></p>
+<p>Here <span class="math inline">\(H_0\)</span> is the field-free Hamiltonian. Two observations shape everything that follows. The weight <span class="math inline">\(w\)</span> factorizes into a function of <span class="math inline">\(\xi\)</span> times a function of <span class="math inline">\(\eta\)</span>. And every term is either a pure <span class="math inline">\(\xi\)</span> term or a pure <span class="math inline">\(\eta\)</span> term, except the overlap factor <span class="math inline">\(\xi^2 - \eta^2\)</span>, which is a difference of the two.</p>
+</section>
+</section>
+<section id="the-discretization" class="level2">
+<h2 class="anchored" data-anchor-id="the-discretization">The discretization</h2>
+<p>We use a discrete variable representation (DVR) in both directions. The basis functions are Lagrange polynomials on the nodes of a quadrature rule, and every integral is evaluated with that rule. Each basis function is one at its own node and zero at all the others. Any term that involves no derivatives therefore becomes a diagonal matrix: the potential, the laser interaction <span class="math inline">\(E(t)\, a\xi\eta\)</span>, and the overlap.</p>
+<p>The two directions have different needs. In <span class="math inline">\(\eta\)</span>, the interval <span class="math inline">\([-1, 1]\)</span> is finite and the angular structure is mild, so one global polynomial basis is enough. In <span class="math inline">\(\xi\)</span>, the interval runs from the internuclear segment out to the edge of the box, possibly 100 bohr or more away, and the wave function changes character along the way. That calls for finite elements.</p>
+<section id="the-eta-direction-gaussjacobi-dvr" class="level3">
+<h3 class="anchored" data-anchor-id="the-eta-direction-gaussjacobi-dvr">The <span class="math inline">\(\eta\)</span> direction: Gauss–Jacobi DVR</h3>
+<p>In <span class="math inline">\(\eta\)</span> we use <span class="math inline">\(N_\eta\)</span> Gauss–Jacobi nodes for the weight <span class="math inline">\((1-\eta^2)^{|m|}\)</span>, which for <span class="math inline">\(m = 0\)</span> are the Gauss–Legendre nodes. All the nodes are strictly inside <span class="math inline">\((-1, 1)\)</span>, so none lies on the molecular axis.</p>
+<p>The weight <span class="math inline">\((1-\eta^2)^{|m|}\)</span> is exactly the <span class="math inline">\(\eta\)</span> factor of <span class="math inline">\(w\)</span>. The quadrature is therefore exact for both the mass and the stiffness integrals, for every <span class="math inline">\(m\)</span>. A quick test: for <span class="math inline">\(m = 0\)</span>, the eigenvalues of the <span class="math inline">\(\eta\)</span> stiffness matrix are <span class="math inline">\(\ell(\ell+1)\)</span>, the Legendre eigenvalues, to machine precision.</p>
+</section>
+<section id="the-xi-direction-finite-element-dvr" class="level3">
+<h3 class="anchored" data-anchor-id="the-xi-direction-finite-element-dvr">The <span class="math inline">\(\xi\)</span> direction: finite-element DVR</h3>
+<p>In <span class="math inline">\(\xi\)</span> we split <span class="math inline">\([1, \xi_{\max}]\)</span> into elements and use a DVR inside each element (FEM-DVR):</p>
+<ul>
+<li><strong>The first element</strong>, <span class="math inline">\([1, 1+h_1]\)</span>, uses Gauss–Radau–Jacobi nodes. These include the right endpoint of the element but <strong>not</strong> the left one, <span class="math inline">\(\xi = 1\)</span>. The rule is a Gauss–Jacobi-type rule for the weight <span class="math inline">\((\xi-1)^{|m|}\)</span>, so the factor of <span class="math inline">\(w\)</span> that vanishes at <span class="math inline">\(\xi = 1\)</span> is absorbed into the quadrature weights. All weights stay positive for every <span class="math inline">\(m\)</span>.</li>
+<li><strong>The other elements</strong> have equal size <span class="math inline">\(h\)</span> and use Gauss–Lobatto–Legendre nodes, which include both endpoints. The basis function at a shared endpoint spans both elements (a “bridge” function), which makes the basis continuous.</li>
+<li><strong>The last node</strong>, at <span class="math inline">\(\xi_{\max}\)</span>, is removed, which imposes <span class="math inline">\(\psi = 0\)</span> at the edge of the box.</li>
+</ul>
+<div id="fig-basis" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-basis-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/basis.svg" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-basis-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: FEM-DVR basis functions in <span class="math inline">\(\xi\)</span> for three elements of order 4. The first element (red) uses Gauss–Radau nodes with no node at <span class="math inline">\(\xi = 1\)</span>. The basis functions there take whatever value at <span class="math inline">\(\xi = 1\)</span> the solution needs. The later elements use Gauss–Lobatto nodes. The bridge functions (green) are shared by neighbouring elements.
+</figcaption>
+</figure>
+</div>
+<p><a href="#fig-basis" class="quarto-xref">Figure&nbsp;3</a> shows the basis functions. Nothing is imposed at <span class="math inline">\(\xi = 1\)</span>. That edge is the internuclear segment, an ordinary part of space, and the basis is free to take any value there.</p>
+<p>Each basis function is nonzero on at most two elements. The <span class="math inline">\(\xi\)</span> kinetic matrix is therefore banded, with half-bandwidth equal to the element order <span class="math inline">\(p\)</span>. In the demo the element size is given in bohr, <span class="math inline">\(h_r = a h\)</span>, since far out <span class="math inline">\(r \approx a\xi\)</span>. The default is <span class="math inline">\(h_r = 4\)</span> bohr, order <span class="math inline">\(p = 10\)</span> and a box of 100 bohr. That gives <span class="math inline">\(N_\xi = 250\)</span> points, about 2.5 per bohr in the outer region.</p>
+</section>
+<section id="the-grid" class="level3">
+<h3 class="anchored" data-anchor-id="the-grid">The grid</h3>
+<div id="fig-grid" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-grid-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/grid.svg" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-grid-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: (a) The tensor-product grid in <span class="math inline">\((\xi, \eta)\)</span> for a deliberately coarse example: <span class="math inline">\(R = 2\)</span> bohr, <span class="math inline">\(N_\eta = 12\)</span>, element order 6 and elements of 2 bohr. Red points belong to the first (Gauss–Radau) element, and dashed lines are element boundaries. (b) The same points in the <span class="math inline">\(xz\)</span> plane. Points cluster near the nuclei and along the internuclear segment, but none lies on a nucleus or on the axis.
+</figcaption>
+</figure>
+</div>
+<p><a href="#fig-grid" class="quarto-xref">Figure&nbsp;4</a> shows the grid points <span class="math inline">\((\xi_i, \eta_j)\)</span>, first in the computational domain and then mapped to the <span class="math inline">\(xz\)</span> plane. The map does the work of adaptive refinement: equally spaced lines near <span class="math inline">\(\xi = 1\)</span> crowd towards the internuclear segment and the nuclei, while far out the grid becomes a set of nearly spherical shells, with rays at Gauss–Legendre angles.</p>
+</section>
+<section id="the-discrete-equations" class="level3">
+<h3 class="anchored" data-anchor-id="the-discrete-equations">The discrete equations</h3>
+<p>Write the wave function in normalized DVR coefficients <span class="math inline">\(c_{ij} = \sqrt{W_i W_j}\, g(\xi_i, \eta_j)\)</span>, where <span class="math inline">\(W_i\)</span> and <span class="math inline">\(W_j\)</span> are the quadrature weights (including the <span class="math inline">\(m\)</span>-dependent factors). The field-free problem becomes a generalized eigenvalue problem <span class="math inline">\(H_0 c = E S c\)</span> with</p>
+<p><span class="math display">\[
+H_0 = A_\xi \otimes I + I \otimes A_\eta ,
+\qquad
+S = D_\xi^2 \otimes I - I \otimes D_\eta^2 ,
+\]</span></p>
+<p>where <span class="math inline">\(D_\xi = \operatorname{diag}(\xi_i)\)</span>, <span class="math inline">\(D_\eta = \operatorname{diag}(\eta_j)\)</span>, and</p>
+<p><span class="math display">\[
+A_\xi = \frac{K_\xi}{2a^2} - \frac{Z_A+Z_B}{a}\, D_\xi ,
+\qquad
+A_\eta = \frac{K_\eta}{2a^2} - \frac{Z_B-Z_A}{a}\, D_\eta .
+\]</span></p>
+<p><span class="math inline">\(K_\xi\)</span> and <span class="math inline">\(K_\eta\)</span> are the stiffness matrices; <span class="math inline">\(K_\xi\)</span> is banded and <span class="math inline">\(K_\eta\)</span> is a small dense matrix. The overlap <span class="math inline">\(S\)</span> is diagonal, with entries <span class="math inline">\(\xi_i^2 - \eta_j^2 &gt; 0\)</span>, and the laser adds the diagonal <span class="math inline">\(S\,E(t)\, a\, D_\xi \otimes D_\eta\)</span>. Note what is missing. There is no <span class="math inline">\(1/r\)</span> anywhere in the matrices, and no special treatment of the grid points closest to the nuclei.</p>
+<p>Both <span class="math inline">\(H_0\)</span> and <span class="math inline">\(S\)</span> are <strong>Kronecker sums</strong>, and so is any combination <span class="math inline">\(H_0 - \sigma S\)</span> or <span class="math inline">\(S + i\tau H_0\)</span>. A linear system with a Kronecker-sum matrix can be solved exactly and cheaply. Diagonalize the small <span class="math inline">\(N_\eta \times N_\eta\)</span> factor once, and what remains is one banded solve in <span class="math inline">\(\xi\)</span> per <span class="math inline">\(\eta\)</span> mode. We use this for the ground state (shifted inverse iteration) and for the Crank–Nicolson time steps, which is where the GPU speed comes from. That is a topic for the next post.</p>
+<p>One property of the grid does matter for time stepping. Points cluster where <span class="math inline">\(\xi^2 - \eta^2\)</span> is small, so the discrete Hamiltonian is stiff: on the default grid, the largest eigenvalue of <span class="math inline">\(S^{-1}H_0\)</span> is about 1700 hartree. An explicit integrator would need time steps of order <span class="math inline">\(10^{-3}\)</span> atomic units. An implicit one that exploits the Kronecker structure runs comfortably at <span class="math inline">\(\Delta t = 0.05\)</span>.</p>
+</section>
+</section>
+<section id="how-well-does-it-work" class="level2">
+<h2 class="anchored" data-anchor-id="how-well-does-it-work">How well does it work?</h2>
+<p><a href="#fig-convergence" class="quarto-xref">Figure&nbsp;5</a> shows the error in the H₂⁺ ground-state energy at <span class="math inline">\(R = 2\)</span> bohr as the grid is refined, in each direction separately. Both directions converge exponentially. Ten Gauss–Legendre points in <span class="math inline">\(\eta\)</span> already give 12 correct digits at this bond length. In <span class="math inline">\(\xi\)</span>, at a fixed number of points, larger elements of higher order beat smaller elements of lower order. With 6-bohr elements, about 85 points out to 40 bohr reach the precision of the reference value.</p>
+<div id="fig-convergence" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-convergence-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/convergence.svg" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-convergence-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: Error in the ground-state energy of H₂⁺ at <span class="math inline">\(R = 2\)</span> bohr. (a) As a function of <span class="math inline">\(N_\eta\)</span>, for several <span class="math inline">\(\xi\)</span> element orders at an element size of 4 bohr. Each curve levels off at the error of its <span class="math inline">\(\xi\)</span> discretization. (b) As a function of <span class="math inline">\(N_\xi\)</span> at <span class="math inline">\(N_\eta = 28\)</span>, for several element sizes, varying the element order from 3 to 16. The box radius is 40 bohr. Errors at or below <span class="math inline">\(10^{-13}\)</span> are at the precision of the reference value.
+</figcaption>
+</figure>
+</div>
+<p>The same code, with no changes, handles other bond lengths, other symmetries and unequal charges. Results from the demo’s default grid (box radius 100 bohr, <span class="math inline">\(N_\eta = 24\)</span>, element order 10):</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>system</th>
+<th>this grid (hartree)</th>
+<th>reference (hartree)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>H₂⁺, <span class="math inline">\(R = 2\)</span>, <span class="math inline">\(m = 0\)</span> (<span class="math inline">\(1s\sigma_g\)</span>)</td>
+<td><span class="math inline">\(-1.1026342145\)</span></td>
+<td><span class="math inline">\(-1.1026342145\)</span></td>
+</tr>
+<tr class="even">
+<td>H₂⁺, <span class="math inline">\(R = 2\)</span>, <span class="math inline">\(m = 1\)</span> (<span class="math inline">\(2p\pi_u\)</span>)</td>
+<td><span class="math inline">\(-0.4287718199\)</span></td>
+<td><span class="math inline">\(-0.4287718\)</span></td>
+</tr>
+<tr class="odd">
+<td>H₂⁺, <span class="math inline">\(R = 10\)</span></td>
+<td><span class="math inline">\(-0.6005787\)</span></td>
+<td><span class="math inline">\(-0.6005787\)</span></td>
+</tr>
+<tr class="even">
+<td>H₂⁺, <span class="math inline">\(R = 0.4\)</span></td>
+<td><span class="math inline">\(-1.8007540\)</span></td>
+<td><span class="math inline">\(-1.8007540\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>At <span class="math inline">\(R = 10\)</span> bohr the electron is shared between two nearly separate hydrogen atoms. At <span class="math inline">\(R = 0.4\)</span> bohr it approaches He⁺, the united atom. Neither limit needed any change to the grid. The same discretization also gives restricted Hartree–Fock energies for H₂ and LiH that agree with the numerical Hartree–Fock literature to all quoted digits (seven or eight decimals), with no special resolution for the Li <span class="math inline">\(1s\)</span> core. The Hartree and exchange potentials come from Poisson solves on the same grid.</p>
+</section>
+<section id="summary" class="level2">
+<h2 class="anchored" data-anchor-id="summary">Summary</h2>
+<p>Prolate spheroidal coordinates put the two nuclei at the corners of a rectangle. A tensor-product DVR whose nodes stay off the boundary never samples a nucleus. The Coulomb singularities cancel against the volume element, the cusps become smooth functions of the coordinates, and no cusp condition is needed. Gauss–Jacobi quadrature in <span class="math inline">\(\eta\)</span> handles the azimuthal factor exactly for every <span class="math inline">\(m\)</span>. A finite-element DVR in <span class="math inline">\(\xi\)</span>, Gauss–Radau in the first element and Gauss–Lobatto beyond, reaches large boxes with a banded kinetic matrix. Finally, the Hamiltonian and the overlap are Kronecker sums, so the linear systems behind inverse iteration and implicit time stepping can be solved exactly at little cost. The next post will show how that becomes a real-time simulation in the browser.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

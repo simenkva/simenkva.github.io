@@ -5,6 +5,7 @@ author: "Simen Kvaal"
 date: 2026-11-21
 date-format: "D MMMM YYYY"
 categories: [Quantum chemistry, Scientific software, Magnetic fields, AI]
+draft: true
 toc: true
 toc-depth: 2
 code-copy: true

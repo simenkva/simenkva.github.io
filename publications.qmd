@@ -5,14 +5,14 @@ title: "List of publications"
 
 
 :::{.callout-tip}
-### Bibliographical summary --- 11 September 2026 
+### Bibliographical summary --- November 2026 
 
 **49
 peer-reviewed journal articles** in mathematics, physics, and
  chemistry\
  **1 published book chapter**\
  **6 single-author papers** (2008--2023)\
- **1,835 citations · h-index 22**
+ **1,884 citations · h-index 22 (Google Scholar)**
 :::
 
 

@@ -1,3 +1,19 @@
+color:
+  palette:
+    red: "#c1121f"
+    dark-red: "#780000"
+    cream: "#fdf0d5"
+    green: "#606c38"
+    dark-green: "#283618"
+    blue: "#669bbc"
+    dark-blue: "#003049"
+  primary: dark-blue
+
+defaults:
+  bootstrap:
+    defaults:
+      navbar-hl: $brand-blue
+
 typography:
   fonts:
     - family: Lora
@@ -6,3 +22,4 @@ typography:
       source: bunny
   base:
     family: Lora
+
